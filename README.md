@@ -4,7 +4,7 @@
 
 A wall panel and vent controller for a ducted aircon with an AirTouch 5, run through Home Assistant.
 
-**This is one person's house, shared as it is.** Take it, fork it, change it, sell it. I'm not supporting it, updating it or taking requests, and issues may go unread.
+**This is one person's house, shared as it is.** Take it, fork it, change it, sell it. I'm not supporting it, updating it or taking requests, so issues are switched off.
 
 The story behind it: [robhackney.com/software/windpush](https://robhackney.com/software/windpush/)
 
