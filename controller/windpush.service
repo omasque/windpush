@@ -1,0 +1,16 @@
+[Unit]
+Description=Home aircon controller v2 (room vents only, only while the unit is on; dry run until /etc/windpush/live2 exists)
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Environment=TZ=Australia/Melbourne
+EnvironmentFile=/etc/windpush/env
+ExecStart=/usr/bin/python3 /opt/windpush/controller/controller.py
+Restart=always
+RestartSec=30
+MemoryMax=150M
+CPUQuota=25%
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,6 @@
+__pycache__/
+*.keystore
+*.jks
+tablet-app/build/
+extras/home.json
+extras/cache-*.json

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Home">
+<meta name="theme-color" content="#141618">
+<script>if (localStorage.getItem('look') !== 'light') document.documentElement.className = 'dark'; else document.querySelector('[name=theme-color]').content = '#d3dbe0';</script>
+<title>Home</title>
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<main id="home" aria-label="Home"></main>
+<section id="detail" hidden aria-live="polite"></section>
+<form id="signin" hidden>
+  <h1>Home</h1>
+  <p>Sign in once on this device.</p>
+  <label>Name<input id="u" autocomplete="username" autocapitalize="none" value="panel"></label>
+  <label>Password<input id="p" type="password" autocomplete="current-password"></label>
+  <button>Sign in</button>
+  <p id="err" role="alert"></p>
+</form>
+<div id="lost" hidden role="status">No connection to Home Assistant. Trying again.</div>
+<script src="charts.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

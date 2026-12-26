@@ -1,0 +1,51 @@
+# The helpers WindPush keeps its settings in. Copy into Home Assistant's packages folder, or paste into configuration.yaml.
+# Change the four rooms to match your zones, here and in ROOMS at the top of controller/controller.py.
+input_boolean:
+  aircon_smart_control:
+    name: Aircon smart control
+  aircon_boost:
+    name: Aircon boost
+  aircon_asleep:
+    name: Aircon asleep
+  aircon_context_auto:
+    name: Context auto
+  aircon_handed_back:
+    name: Handed back to AirTouch
+input_number:
+  room_target_shared_rooms:
+    name: Shared rooms temperature
+    min: 16
+    max: 30
+    step: 0.5
+    unit_of_measurement: "°C"
+  room_target_main_bedroom:
+    name: Main bedroom temperature
+    min: 16
+    max: 30
+    step: 0.5
+    unit_of_measurement: "°C"
+  room_target_bedroom_2:
+    name: Bedroom 2 temperature
+    min: 16
+    max: 30
+    step: 0.5
+    unit_of_measurement: "°C"
+  room_target_bedroom_3:
+    name: Bedroom 3 temperature
+    min: 16
+    max: 30
+    step: 0.5
+    unit_of_measurement: "°C"
+input_select:
+  room_intent_shared_rooms:
+    name: Shared rooms button
+    options: ["off", fan_only]
+  room_intent_main_bedroom:
+    name: Main bedroom button
+    options: ["off", fan_only]
+  room_intent_bedroom_2:
+    name: Bedroom 2 button
+    options: ["off", fan_only]
+  room_intent_bedroom_3:
+    name: Bedroom 3 button
+    options: ["off", fan_only]

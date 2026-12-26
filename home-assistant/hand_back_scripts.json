@@ -1,0 +1,259 @@
+{
+ "hand_back_to_airtouch": {
+  "alias": "Hand all control back to AirTouch",
+  "icon": "mdi:hand-back-left",
+  "mode": "single",
+  "description": "owner 21 Dec 2026: one press, and the AirTouch runs everything on its own again. Our controller stops sending, every room that is switched on on the panel is turned on at the AirTouch (one at 0% shows as off there) and given its temperature so the AirTouch controls it, and a sleeping unit is turned back on. The power-cut rule stays on. Reverse with Take control back.",
+  "sequence": [
+   {
+    "variables": {
+     "was_asleep": "{{ is_state('input_boolean.aircon_asleep','on') }}",
+     "avg": "{{ (state_attr('climate.shared_rooms','current_temperature')|float(22) + state_attr('climate.main_bedroom','current_temperature')|float(22) + state_attr('climate.bedroom_2','current_temperature')|float(22) + state_attr('climate.bedroom_3','current_temperature')|float(22)) / 4 }}"
+    }
+   },
+   {
+    "action": "input_boolean.turn_off",
+    "target": {
+     "entity_id": "input_boolean.aircon_smart_control"
+    }
+   },
+   {
+    "action": "input_boolean.turn_on",
+    "target": {
+     "entity_id": "input_boolean.aircon_handed_back"
+    }
+   },
+   {
+    "action": "input_boolean.turn_off",
+    "target": {
+     "entity_id": "input_boolean.aircon_asleep"
+    }
+   },
+   {
+    "delay": {
+     "seconds": 3
+    }
+   },
+   {
+    "if": [
+     {
+      "condition": "template",
+      "value_template": "{{ was_asleep and is_state('climate.ac_0','off') }}"
+     }
+    ],
+    "then": [
+     {
+      "action": "climate.set_hvac_mode",
+      "target": {
+       "entity_id": "climate.ac_0"
+      },
+      "data": {
+       "hvac_mode": "{{ 'heat' if avg|float <= 21 else 'cool' if avg|float >= 23 else 'fan_only' }}"
+      }
+     },
+     {
+      "delay": {
+       "seconds": 5
+      }
+     }
+    ]
+   },
+   {
+    "if": [
+     {
+      "condition": "template",
+      "value_template": "{{ not is_state('input_select.room_intent_shared_rooms','off') }}"
+     }
+    ],
+    "then": [
+     {
+      "if": [
+       {
+        "condition": "state",
+        "entity_id": "climate.shared_rooms",
+        "state": "off"
+       }
+      ],
+      "then": [
+       {
+        "action": "climate.set_hvac_mode",
+        "target": {
+         "entity_id": "climate.shared_rooms"
+        },
+        "data": {
+         "hvac_mode": "fan_only"
+        }
+       },
+       {
+        "delay": {
+         "seconds": 2
+        }
+       }
+      ]
+     },
+     {
+      "action": "climate.set_temperature",
+      "target": {
+       "entity_id": "climate.shared_rooms"
+      },
+      "data": {
+       "temperature": "{{ states('input_number.room_target_shared_rooms')|float(24) }}"
+      }
+     }
+    ]
+   },
+   {
+    "if": [
+     {
+      "condition": "template",
+      "value_template": "{{ not is_state('input_select.room_intent_main_bedroom','off') }}"
+     }
+    ],
+    "then": [
+     {
+      "if": [
+       {
+        "condition": "state",
+        "entity_id": "climate.main_bedroom",
+        "state": "off"
+       }
+      ],
+      "then": [
+       {
+        "action": "climate.set_hvac_mode",
+        "target": {
+         "entity_id": "climate.main_bedroom"
+        },
+        "data": {
+         "hvac_mode": "fan_only"
+        }
+       },
+       {
+        "delay": {
+         "seconds": 2
+        }
+       }
+      ]
+     },
+     {
+      "action": "climate.set_temperature",
+      "target": {
+       "entity_id": "climate.main_bedroom"
+      },
+      "data": {
+       "temperature": "{{ states('input_number.room_target_main_bedroom')|float(24) }}"
+      }
+     }
+    ]
+   },
+   {
+    "if": [
+     {
+      "condition": "template",
+      "value_template": "{{ not is_state('input_select.room_intent_bedroom_2','off') }}"
+     }
+    ],
+    "then": [
+     {
+      "if": [
+       {
+        "condition": "state",
+        "entity_id": "climate.bedroom_2",
+        "state": "off"
+       }
+      ],
+      "then": [
+       {
+        "action": "climate.set_hvac_mode",
+        "target": {
+         "entity_id": "climate.bedroom_2"
+        },
+        "data": {
+         "hvac_mode": "fan_only"
+        }
+       },
+       {
+        "delay": {
+         "seconds": 2
+        }
+       }
+      ]
+     },
+     {
+      "action": "climate.set_temperature",
+      "target": {
+       "entity_id": "climate.bedroom_2"
+      },
+      "data": {
+       "temperature": "{{ states('input_number.room_target_bedroom_2')|float(24) }}"
+      }
+     }
+    ]
+   },
+   {
+    "if": [
+     {
+      "condition": "template",
+      "value_template": "{{ not is_state('input_select.room_intent_bedroom_3','off') }}"
+     }
+    ],
+    "then": [
+     {
+      "if": [
+       {
+        "condition": "state",
+        "entity_id": "climate.bedroom_3",
+        "state": "off"
+       }
+      ],
+      "then": [
+       {
+        "action": "climate.set_hvac_mode",
+        "target": {
+         "entity_id": "climate.bedroom_3"
+        },
+        "data": {
+         "hvac_mode": "fan_only"
+        }
+       },
+       {
+        "delay": {
+         "seconds": 2
+        }
+       }
+      ]
+     },
+     {
+      "action": "climate.set_temperature",
+      "target": {
+       "entity_id": "climate.bedroom_3"
+      },
+      "data": {
+       "temperature": "{{ states('input_number.room_target_bedroom_3')|float(24) }}"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "take_control_back": {
+  "alias": "Take control back from AirTouch",
+  "icon": "mdi:hand-back-right",
+  "mode": "single",
+  "description": "Undoes Hand all control back: our controller runs the vents again.",
+  "sequence": [
+   {
+    "action": "input_boolean.turn_off",
+    "target": {
+     "entity_id": "input_boolean.aircon_handed_back"
+    }
+   },
+   {
+    "action": "input_boolean.turn_on",
+    "target": {
+     "entity_id": "input_boolean.aircon_smart_control"
+    }
+   }
+  ]
+ }
+}

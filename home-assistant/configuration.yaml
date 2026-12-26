@@ -1,0 +1,203 @@
+
+# Loads default set of integrations. Do not remove.
+default_config:
+
+# Load frontend themes from the themes folder
+frontend:
+  themes: !include_dir_merge_named themes
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+# Solar and battery: live from the Envoy, day totals from Enphase (feed.py on the server writes them every 15 minutes). 19 Dec 2026
+command_line:
+  - sensor:
+      name: Home solar feed
+      unique_id: home_solar_feed
+      command: python3 /config/envoy_live.py
+      command_timeout: 9
+      scan_interval: 10
+      value_template: "{{ value_json.at | timestamp_local }}"
+      json_attributes: [solar, home, grid, battery, battery_flow, solar_today, home_today, import_today, export_today, at, live, grid_on, reserve, panels, panel_best, batteries]
+  - sensor:
+      name: Hot water details
+      unique_id: hot_water_details
+      command: python3 /config/emerald_info.py
+      command_timeout: 55
+      scan_interval: 1800
+      value_template: "{{ value_json.state }}"
+      json_attributes: [fault, fault_at, service_due, online, signal, firmware, update_ready, week, months]
+  - sensor:
+      name: Home charts
+      unique_id: home_charts
+      command: cat /config/home_charts.json
+      scan_interval: 300
+      value_template: "{{ value_json.at | timestamp_local }}"
+      json_attributes: [at, rates, lm, mn, y, day, month, year, fc, sum, hw, x]
+# The charts file is rebuilt every 15 minutes, so there is no point keeping its history
+recorder:
+  exclude:
+    entities: [sensor.home_charts]
+# Pictures saved by the camera rules live here, behind the Home Assistant sign-in
+homeassistant:
+  media_dirs:
+    local: /config/media
+input_boolean:
+  panel_shows_camera:
+    name: Show the camera when someone is seen
+    icon: mdi:tablet
+template:
+  - sensor:
+      - name: Solar power
+        unique_id: home_solar_power
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        availability: "{{ now().timestamp() - (state_attr('sensor.home_solar_feed','at') | int(0)) < 5400 }}"
+        state: "{{ state_attr('sensor.home_solar_feed','solar') }}"
+      - name: House power
+        unique_id: home_house_power
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        availability: "{{ now().timestamp() - (state_attr('sensor.home_solar_feed','at') | int(0)) < 5400 }}"
+        state: "{{ state_attr('sensor.home_solar_feed','home') }}"
+      - name: Grid power
+        unique_id: home_grid_power
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        availability: "{{ now().timestamp() - (state_attr('sensor.home_solar_feed','at') | int(0)) < 5400 }}"
+        state: "{{ state_attr('sensor.home_solar_feed','grid') }}"
+      - name: Battery power
+        unique_id: home_battery_power
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        availability: "{{ now().timestamp() - (state_attr('sensor.home_solar_feed','at') | int(0)) < 5400 }}"
+        state: "{{ state_attr('sensor.home_solar_feed','battery_flow') }}"
+      - name: House battery
+        unique_id: home_battery_level
+        unit_of_measurement: "%"
+        device_class: battery
+        state_class: measurement
+        availability: "{{ now().timestamp() - (state_attr('sensor.home_solar_feed','at') | int(0)) < 5400 }}"
+        state: "{{ state_attr('sensor.home_solar_feed','battery') }}"
+      - name: Solar today
+        unique_id: home_solar_today
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: total_increasing
+        availability: "{{ now().timestamp() - (state_attr('sensor.home_solar_feed','at') | int(0)) < 5400 }}"
+        state: "{{ state_attr('sensor.home_solar_feed','solar_today') }}"
+      - name: House use today
+        unique_id: home_house_today
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: total_increasing
+        availability: "{{ now().timestamp() - (state_attr('sensor.home_solar_feed','at') | int(0)) < 5400 }}"
+        state: "{{ state_attr('sensor.home_solar_feed','home_today') }}"
+      - name: Grid bought today
+        unique_id: home_import_today
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: total_increasing
+        availability: "{{ now().timestamp() - (state_attr('sensor.home_solar_feed','at') | int(0)) < 5400 }}"
+        state: "{{ state_attr('sensor.home_solar_feed','import_today') }}"
+      - name: Grid sold today
+        unique_id: home_export_today
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: total_increasing
+        availability: "{{ now().timestamp() - (state_attr('sensor.home_solar_feed','at') | int(0)) < 5400 }}"
+        state: "{{ state_attr('sensor.home_solar_feed','export_today') }}"
+      - name: Hot water temperature
+        unique_id: home_hot_water_temperature
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        availability: "{{ state_attr('water_heater.hot_water_tank','current_temperature') is number }}"
+        state: "{{ state_attr('water_heater.hot_water_tank','current_temperature') }}"
+  # Plain on/off switches for Apple Home, which otherwise shows every room and the hot water as a thermostat
+  - switch:
+      - name: "Bedroom 2's air"
+        unique_id: home_air_bedroom_2
+        availability: "{{ has_value('climate.bedroom_2') }}"
+        state: "{{ not is_state('climate.bedroom_2','off') }}"
+        turn_on:
+          - action: climate.set_hvac_mode
+            target:
+              entity_id: climate.bedroom_2
+            data:
+              hvac_mode: fan_only
+        turn_off:
+          - action: climate.set_hvac_mode
+            target:
+              entity_id: climate.bedroom_2
+            data:
+              hvac_mode: 'off'
+      - name: "Main bedroom air"
+        unique_id: home_air_main_bedroom
+        availability: "{{ has_value('climate.main_bedroom') }}"
+        state: "{{ not is_state('climate.main_bedroom','off') }}"
+        turn_on:
+          - action: climate.set_hvac_mode
+            target:
+              entity_id: climate.main_bedroom
+            data:
+              hvac_mode: fan_only
+        turn_off:
+          - action: climate.set_hvac_mode
+            target:
+              entity_id: climate.main_bedroom
+            data:
+              hvac_mode: 'off'
+      - name: "Bedroom 3's air"
+        unique_id: home_air_bedroom_3
+        availability: "{{ has_value('climate.bedroom_3') }}"
+        state: "{{ not is_state('climate.bedroom_3','off') }}"
+        turn_on:
+          - action: climate.set_hvac_mode
+            target:
+              entity_id: climate.bedroom_3
+            data:
+              hvac_mode: fan_only
+        turn_off:
+          - action: climate.set_hvac_mode
+            target:
+              entity_id: climate.bedroom_3
+            data:
+              hvac_mode: 'off'
+      - name: "Shared rooms air"
+        unique_id: home_air_shared_rooms
+        availability: "{{ has_value('climate.shared_rooms') }}"
+        state: "{{ not is_state('climate.shared_rooms','off') }}"
+        turn_on:
+          - action: climate.set_hvac_mode
+            target:
+              entity_id: climate.shared_rooms
+            data:
+              hvac_mode: fan_only
+        turn_off:
+          - action: climate.set_hvac_mode
+            target:
+              entity_id: climate.shared_rooms
+            data:
+              hvac_mode: 'off'
+      - name: "Hot water boost"
+        unique_id: home_hot_water_boost
+        availability: "{{ has_value('water_heater.hot_water_tank') }}"
+        state: "{{ is_state('water_heater.hot_water_tank','performance') }}"
+        turn_on:
+          - action: water_heater.set_operation_mode
+            target:
+              entity_id: water_heater.hot_water_tank
+            data:
+              operation_mode: performance
+        turn_off:
+          - action: water_heater.set_operation_mode
+            target:
+              entity_id: water_heater.hot_water_tank
+            data:
+              operation_mode: heat_pump
